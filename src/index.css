@@ -1,0 +1,143 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
+All colors MUST be HSL.
+*/
+
+@layer base {
+  :root {
+    /* QbD Brand Colors - Oxford Blue (#002855) as primary */
+    --background: 0 0% 100%;
+    --foreground: 212 100% 17%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 212 100% 17%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 212 100% 17%;
+
+    /* Oxford Blue: RGB(0, 40, 85) = HSL(212, 100%, 17%) */
+    --primary: 212 100% 17%;
+    --primary-foreground: 0 0% 100%;
+
+    /* Alice Blue: RGB(241, 247, 255) = HSL(212, 100%, 97%) */
+    --secondary: 212 100% 97%;
+    --secondary-foreground: 212 100% 17%;
+
+    /* Columbia Blue: RGB(211, 238, 252) = HSL(200, 89%, 91%) */
+    --muted: 200 89% 91%;
+    --muted-foreground: 212 47% 41%;
+
+    /* Electric Blue accent: RGB(0, 224, 250) = HSL(186, 100%, 49%) */
+    --accent: 186 100% 49%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 75% 55%;
+    --destructive-foreground: 0 0% 100%;
+
+    /* Powder Blue: RGB(176, 202, 234) = HSL(213, 54%, 80%) */
+    --border: 213 54% 85%;
+    --input: 213 54% 90%;
+    --ring: 212 100% 17%;
+
+    --success: 142 71% 45%;
+    --success-foreground: 0 0% 100%;
+
+    --warning: 38 92% 50%;
+    --warning-foreground: 0 0% 100%;
+
+    /* Ruddy Blue: RGB(99, 168, 252) = HSL(213, 96%, 69%) */
+    --info: 213 96% 69%;
+    --info-foreground: 0 0% 100%;
+
+    /* Chart colors using QbD brand palette */
+    --chart-1: 212 100% 17%; /* Oxford Blue */
+    --chart-2: 213 96% 69%; /* Ruddy Blue */
+    --chart-3: 186 100% 49%; /* Electric Blue */
+    --chart-4: 200 89% 91%; /* Columbia Blue */
+    --chart-5: 213 54% 80%; /* Powder Blue */
+
+    --radius: 0.5rem;
+
+    /* Sidebar using Oxford Blue */
+    --sidebar-background: 212 100% 17%;
+    --sidebar-foreground: 0 0% 100%;
+    --sidebar-primary: 213 96% 69%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 212 100% 22%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 212 100% 22%;
+    --sidebar-ring: 213 96% 69%;
+  }
+
+  .dark {
+    /* Dark mode using QbD colors with adjusted values */
+    --background: 212 100% 12%;
+    --foreground: 212 100% 97%;
+
+    --card: 212 100% 15%;
+    --card-foreground: 212 100% 97%;
+
+    --popover: 212 100% 15%;
+    --popover-foreground: 212 100% 97%;
+
+    /* Vista Blue for dark mode primary: RGB(116, 155, 209) = HSL(213, 51%, 64%) */
+    --primary: 213 51% 64%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 212 100% 20%;
+    --secondary-foreground: 212 100% 97%;
+
+    --muted: 212 100% 22%;
+    --muted-foreground: 200 89% 70%;
+
+    /* Electric Blue for dark accent */
+    --accent: 186 100% 49%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 75% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 212 100% 22%;
+    --input: 212 100% 22%;
+    --ring: 213 51% 64%;
+
+    --success: 142 71% 55%;
+    --success-foreground: 0 0% 100%;
+
+    --warning: 38 92% 60%;
+    --warning-foreground: 0 0% 100%;
+
+    --info: 213 96% 69%;
+    --info-foreground: 0 0% 100%;
+
+    /* Chart colors for dark mode */
+    --chart-1: 213 51% 64%; /* Vista Blue */
+    --chart-2: 213 96% 69%; /* Ruddy Blue */
+    --chart-3: 186 100% 49%; /* Electric Blue */
+    --chart-4: 200 89% 70%; /* Lighter Columbia Blue */
+    --chart-5: 213 54% 80%; /* Powder Blue */
+
+    --sidebar-background: 212 100% 17%;
+    --sidebar-foreground: 212 100% 97%;
+    --sidebar-primary: 213 96% 69%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 212 100% 22%;
+    --sidebar-accent-foreground: 212 100% 97%;
+    --sidebar-border: 212 100% 22%;
+    --sidebar-ring: 213 96% 69%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: 'Open Sans', system-ui, -apple-system, sans-serif;
+  }
+}
