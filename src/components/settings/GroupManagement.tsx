@@ -37,11 +37,11 @@ export const GroupManagement = () => {
     if (groupsData) {
       const groupsWithCounts = groupsData.map((group) => {
         const memberCount = userGroups?.filter((ug) => ug.group_id === group.id).length || 0;
-        const permissions = groupPerms?.filter((gp) => gp.group_id === group.id).map((gp: any) => gp.permissions?.name) || [];
+        const permissions = groupPerms?.filter((gp) => gp.group_id === group.id).map((gp) => (gp.permissions as { name: string } | null)?.name) || [];
         return {
           ...group,
           member_count: memberCount,
-          permissions: permissions.filter(Boolean),
+          permissions: permissions.filter(Boolean) as string[],
         };
       });
       setGroups(groupsWithCounts);

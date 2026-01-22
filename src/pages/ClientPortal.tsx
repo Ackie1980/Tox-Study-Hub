@@ -29,22 +29,31 @@ const ClientPortal = () => {
   const [reportType, setReportType] = useState<ReportType>("M7");
   const [description, setDescription] = useState("");
   const [file, setFile] = useState<File | null>(null);
-  const [submissions, setSubmissions] = useState<any[]>([]);
+  interface DocumentSubmission {
+    id: string;
+    project_name: string;
+    report_type: string;
+    file_name: string;
+    status: string;
+    created_at: string;
+  }
+  const [submissions, setSubmissions] = useState<DocumentSubmission[]>([]);
 
   useEffect(() => {
     fetchSubmissions();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const fetchSubmissions = async () => {
     try {
-      const { data, error } = await (supabase as any)
+      const { data, error } = await supabase
         .from("document_submissions")
         .select("*")
         .order("created_at", { ascending: false });
 
       if (error) throw error;
-      setSubmissions(data || []);
-    } catch (error: any) {
+      setSubmissions((data as DocumentSubmission[]) || []);
+    } catch (error: unknown) {
       if (import.meta.env.DEV) {
         console.error("Error fetching submissions:", error);
       }
@@ -98,7 +107,7 @@ const ClientPortal = () => {
 
       if (uploadError) throw uploadError;
 
-      const { error: dbError } = await (supabase as any)
+      const { error: dbError } = await supabase
         .from("document_submissions")
         .insert({
           user_id: user.id,
@@ -117,8 +126,9 @@ const ClientPortal = () => {
       setDescription("");
       setFile(null);
       fetchSubmissions();
-    } catch (error: any) {
-      toast.error(error.message || "Failed to submit document");
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : "Failed to submit document";
+      toast.error(errorMessage);
     } finally {
       setLoading(false);
       setUploading(false);

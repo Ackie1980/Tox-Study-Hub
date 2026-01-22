@@ -106,8 +106,9 @@ const Auth = () => {
         if (error) throw error;
         toast.success("Account created successfully");
       }
-    } catch (error: any) {
-      toast.error(error.message || "An error occurred");
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : "An error occurred";
+      toast.error(errorMessage);
     } finally {
       setLoading(false);
     }
@@ -124,8 +125,9 @@ const Auth = () => {
         },
       });
       if (error) throw error;
-    } catch (error: any) {
-      toast.error(error.message || "Failed to sign in with Microsoft");
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : "Failed to sign in with Microsoft";
+      toast.error(errorMessage);
       setLoading(false);
     }
   };
@@ -150,8 +152,9 @@ const Auth = () => {
       toast.success("Password reset email sent! Check your inbox.");
       setIsForgotPassword(false);
       setEmail("");
-    } catch (error: any) {
-      toast.error(error.message || "Failed to send reset email");
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : "Failed to send reset email";
+      toast.error(errorMessage);
     } finally {
       setLoading(false);
     }
@@ -193,8 +196,9 @@ const Auth = () => {
       setConfirmPassword("");
       setIsUpdatePassword(false);
       navigate("/");
-    } catch (error: any) {
-      toast.error(error.message || "Failed to update password");
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : "Failed to update password";
+      toast.error(errorMessage);
     } finally {
       setLoading(false);
     }

@@ -32,6 +32,7 @@ export const PermissionManagement = () => {
   useEffect(() => {
     fetchPermissions();
     fetchRolePermissions();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const fetchPermissions = async () => {
@@ -44,13 +45,14 @@ export const PermissionManagement = () => {
     
     if (data) {
       const rolePermsMap: Record<string, string[]> = {};
-      
-      data.forEach((rp: any) => {
+
+      data.forEach((rp) => {
         if (!rolePermsMap[rp.role]) {
           rolePermsMap[rp.role] = [];
         }
-        if (rp.permissions?.name) {
-          rolePermsMap[rp.role].push(rp.permissions.name);
+        const permName = (rp.permissions as { name: string } | null)?.name;
+        if (permName) {
+          rolePermsMap[rp.role].push(permName);
         }
       });
 

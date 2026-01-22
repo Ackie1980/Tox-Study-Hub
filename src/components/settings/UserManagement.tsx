@@ -65,7 +65,7 @@ export const UserManagement = () => {
     const { data: userGroups } = await supabase.from("user_groups").select("user_id, group_id, groups(name)");
 
     if (profiles && roles) {
-      const usersData = profiles.map((profile: any) => {
+      const usersData = profiles.map((profile) => {
         const userRole = roles.find((r) => r.user_id === profile.user_id);
         const userGroupData = userGroups?.filter((ug) => ug.user_id === profile.user_id) || [];
         return {
@@ -74,9 +74,9 @@ export const UserManagement = () => {
           email: profile.email,
           full_name: profile.full_name,
           role: userRole?.role || "client",
-          groups: userGroupData.map((ug: any) => ug.groups?.name || "").filter(Boolean),
+          groups: userGroupData.map((ug) => (ug.groups as { name: string } | null)?.name || "").filter(Boolean),
           company_id: profile.company_id,
-          company_name: profile.companies?.name || null,
+          company_name: (profile.companies as { name: string } | null)?.name || null,
         };
       });
       setUsers(usersData as User[]);
