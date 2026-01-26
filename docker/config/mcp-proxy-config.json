@@ -1,0 +1,73 @@
+{
+  "servers": {
+    "filesystem": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "/shared"],
+      "cacheTtl": 60,
+      "description": "File system access to /shared directory"
+    },
+    "postgres": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-postgres"],
+      "env": {
+        "DATABASE_URL": "${DATABASE_URL}"
+      },
+      "cacheTtl": 120,
+      "description": "PostgreSQL database access"
+    },
+    "memory": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-memory"],
+      "cacheTtl": 0,
+      "description": "In-memory key-value storage"
+    },
+    "github": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-github"],
+      "env": {
+        "GITHUB_PERSONAL_ACCESS_TOKEN": "${GITHUB_TOKEN}"
+      },
+      "cacheTtl": 300,
+      "description": "GitHub repository access"
+    },
+    "brave-search": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-brave-search"],
+      "env": {
+        "BRAVE_API_KEY": "${BRAVE_API_KEY}"
+      },
+      "cacheTtl": 600,
+      "description": "Brave web search"
+    },
+    "puppeteer": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-puppeteer"],
+      "cacheTtl": 300,
+      "description": "Web browser automation"
+    },
+    "sqlite": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-sqlite", "/shared/databases"],
+      "cacheTtl": 120,
+      "description": "SQLite database access"
+    }
+  },
+  "cache": {
+    "defaultTtl": 300,
+    "maxEntries": 10000,
+    "maxMemoryMb": 512
+  },
+  "deduplication": {
+    "enabled": true,
+    "windowMs": 5000
+  },
+  "rateLimiting": {
+    "enabled": true,
+    "maxConcurrent": 5,
+    "maxPerMinute": 100
+  },
+  "logging": {
+    "level": "info",
+    "format": "json"
+  }
+}

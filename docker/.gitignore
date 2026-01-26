@@ -1,0 +1,16 @@
+# Environment files with secrets
+.env
+*.env.local
+
+# Node modules (will be installed in container)
+node_modules/
+
+# Build artifacts
+dist/
+
+# Log files
+*.log
+
+# IDE
+.vscode/
+.idea/

@@ -1,0 +1,38 @@
+{
+  "mcpServers": {
+    "filesystem": {
+      "command": "curl",
+      "args": ["-X", "POST", "-H", "Content-Type: application/json", "-d", "@-", "http://mcp-proxy:8080/mcp/filesystem"],
+      "env": {}
+    },
+    "postgres": {
+      "command": "curl",
+      "args": ["-X", "POST", "-H", "Content-Type: application/json", "-d", "@-", "http://mcp-proxy:8080/mcp/postgres"],
+      "env": {}
+    },
+    "memory": {
+      "command": "curl",
+      "args": ["-X", "POST", "-H", "Content-Type: application/json", "-d", "@-", "http://mcp-proxy:8080/mcp/memory"],
+      "env": {}
+    },
+    "github": {
+      "command": "curl",
+      "args": ["-X", "POST", "-H", "Content-Type: application/json", "-d", "@-", "http://mcp-proxy:8080/mcp/github"],
+      "env": {}
+    },
+    "brave-search": {
+      "command": "curl",
+      "args": ["-X", "POST", "-H", "Content-Type: application/json", "-d", "@-", "http://mcp-proxy:8080/mcp/brave-search"],
+      "env": {}
+    },
+    "local-db": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-postgres"],
+      "env": {
+        "DATABASE_URL": "postgresql://claude:claudedb@postgres:5432/claude_data"
+      }
+    }
+  },
+  "globalShortcut": "Ctrl+Space",
+  "theme": "system"
+}

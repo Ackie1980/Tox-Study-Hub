@@ -1,0 +1,207 @@
+version: '3.9'
+
+# =============================================================================
+# Claude Desktop on Unraid with Local Database
+# =============================================================================
+# This setup provides:
+# 1. Claude Desktop via VNC/Web browser access
+# 2. PostgreSQL database for persistent data storage
+# 3. Redis for MCP response caching
+# 4. MCP Proxy service for request deduplication and caching
+# =============================================================================
+
+services:
+  # ---------------------------------------------------------------------------
+  # Claude Desktop - Accessible via web browser
+  # ---------------------------------------------------------------------------
+  claude-desktop:
+    build:
+      context: ./claude-desktop
+      dockerfile: Dockerfile
+    container_name: claude-desktop
+    hostname: claude-desktop
+    restart: unless-stopped
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Europe/Amsterdam
+      - DISPLAY_WIDTH=1920
+      - DISPLAY_HEIGHT=1080
+      - VNC_PASSWORD=${VNC_PASSWORD:-claudedesktop}
+      # Database connection
+      - DATABASE_URL=postgresql://claude:${POSTGRES_PASSWORD:-claudedb}@postgres:5432/claude_data
+      - REDIS_URL=redis://redis:6379
+      # MCP Proxy endpoint
+      - MCP_PROXY_URL=http://mcp-proxy:8080
+    volumes:
+      # Persist Claude Desktop configuration
+      - claude-config:/home/claude/.config
+      # Persist Claude Desktop data
+      - claude-data:/home/claude/.local/share
+      # MCP configuration
+      - ./config/claude_desktop_config.json:/home/claude/.config/Claude/claude_desktop_config.json:ro
+      # Shared data directory for file access
+      - ${DATA_PATH:-/mnt/user/appdata/claude}/shared:/shared
+    ports:
+      - "3000:3000"   # Web VNC access
+      - "5900:5900"   # VNC direct access
+    networks:
+      - claude-network
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      mcp-proxy:
+        condition: service_started
+    deploy:
+      resources:
+        limits:
+          cpus: '4'
+          memory: 8G
+        reservations:
+          cpus: '2'
+          memory: 4G
+
+  # ---------------------------------------------------------------------------
+  # PostgreSQL Database - Persistent data storage
+  # ---------------------------------------------------------------------------
+  postgres:
+    image: postgres:16-alpine
+    container_name: claude-postgres
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=claude
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-claudedb}
+      - POSTGRES_DB=claude_data
+      - PGDATA=/var/lib/postgresql/data/pgdata
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./init-scripts:/docker-entrypoint-initdb.d:ro
+    ports:
+      - "5432:5432"
+    networks:
+      - claude-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U claude -d claude_data"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 2G
+
+  # ---------------------------------------------------------------------------
+  # Redis - Fast caching for MCP responses
+  # ---------------------------------------------------------------------------
+  redis:
+    image: redis:7-alpine
+    container_name: claude-redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes --maxmemory 512mb --maxmemory-policy allkeys-lru
+    volumes:
+      - redis-data:/data
+    ports:
+      - "6379:6379"
+    networks:
+      - claude-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 512M
+
+  # ---------------------------------------------------------------------------
+  # MCP Proxy - Request deduplication and caching layer
+  # ---------------------------------------------------------------------------
+  mcp-proxy:
+    build:
+      context: ./mcp-proxy
+      dockerfile: Dockerfile
+    container_name: claude-mcp-proxy
+    restart: unless-stopped
+    environment:
+      - REDIS_URL=redis://redis:6379
+      - DATABASE_URL=postgresql://claude:${POSTGRES_PASSWORD:-claudedb}@postgres:5432/claude_data
+      - LOG_LEVEL=info
+      # Cache TTL settings (in seconds)
+      - CACHE_TTL_DEFAULT=300
+      - CACHE_TTL_FILESYSTEM=60
+      - CACHE_TTL_DATABASE=120
+      - CACHE_TTL_WEB=600
+      # Request deduplication window (ms)
+      - DEDUP_WINDOW_MS=5000
+      # Max concurrent MCP requests
+      - MAX_CONCURRENT_REQUESTS=5
+    volumes:
+      - ./config/mcp-proxy-config.json:/app/config.json:ro
+    ports:
+      - "8080:8080"
+    networks:
+      - claude-network
+    depends_on:
+      redis:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 1G
+
+  # ---------------------------------------------------------------------------
+  # Adminer - Database administration UI (optional)
+  # ---------------------------------------------------------------------------
+  adminer:
+    image: adminer:latest
+    container_name: claude-adminer
+    restart: unless-stopped
+    ports:
+      - "8081:8080"
+    networks:
+      - claude-network
+    depends_on:
+      - postgres
+    profiles:
+      - admin
+
+  # ---------------------------------------------------------------------------
+  # Redis Commander - Redis administration UI (optional)
+  # ---------------------------------------------------------------------------
+  redis-commander:
+    image: rediscommander/redis-commander:latest
+    container_name: claude-redis-commander
+    restart: unless-stopped
+    environment:
+      - REDIS_HOSTS=local:redis:6379
+    ports:
+      - "8082:8081"
+    networks:
+      - claude-network
+    depends_on:
+      - redis
+    profiles:
+      - admin
+
+networks:
+  claude-network:
+    driver: bridge
+    name: claude-network
+
+volumes:
+  claude-config:
+    name: claude-config
+  claude-data:
+    name: claude-data
+  postgres-data:
+    name: claude-postgres-data
+  redis-data:
+    name: claude-redis-data
